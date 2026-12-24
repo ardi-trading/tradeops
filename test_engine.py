@@ -46,3 +46,12 @@ class Validation(unittest.TestCase):
         self.assertEqual(x.state, "HALTED")
         x.event("c", "retry")
         self.assertEqual(x.state, "OPEN")
+
+    def test_extension(self):
+        desk = e.Desk()
+        desk.submit("A", 100)
+        with self.assertRaises(ValueError):
+            desk.submit("B", 60)
+        desk.orders["A"].event("1", "fill", 20)
+        desk.submit("B", 60)
+        self.assertEqual(desk.orders["B"].filled, 0)

@@ -73,3 +73,18 @@ if __name__ == "__main__":
     for i, name in enumerate(["disconnect", "retry", "fill", "sync"]):
         order.event(str(i), name, i * 10)
         print(order)
+
+
+@dataclass
+class Desk:
+    orders: dict[str, Order] = field(default_factory=dict)
+
+    def submit(self, key: str, size: int) -> None:
+        working = sum(
+            o.size - o.filled
+            for o in self.orders.values()
+            if o.state in ("OPEN", "HALTED", "PARTIAL")
+        )
+        if key in self.orders or working + size > 150:
+            raise ValueError("duplicate ID or outstanding limit")
+        self.orders[key] = Order(size)

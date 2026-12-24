@@ -53,3 +53,12 @@ progress{width:100%;height:20px;accent-color:var(--mint)}
 tbody tr:first-child{color:#ffc35c}tbody tr:nth-child(even){background:#191b1c}
 
 .help{grid-column:1/-1;order:-1;font-size:15px}.help summary{color:var(--mint);font-weight:600;padding:8px 0}.help p{max-width:90ch}
+
+button,select,input{font-family:inherit}
+main{min-width:0}header p{font-size:17px}
+@media(max-width:720px){main{width:94%!important}h1{font-size:34px!important}}
+main{width:min(88%,1210px)}body,button,select,input,table{font-family:'Cascadia Mono',Consolas,monospace}
+.tickets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tickets div{padding:14px;border:1px solid #4a4944}.tickets .current{border-color:#ffc35c;color:#ffc35c}
+@media(min-width:990px){#view{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}#view>*{min-width:0;grid-column:1/-1}#view>article{grid-column:1;grid-row:3/5;margin-bottom:16px}#view>.stats,#view>section:first-of-type{grid-column:2;margin-top:0}}
+@media(max-width:650px){.tickets{grid-template-columns:1fr}.tickets strong{display:inline;font-size:14px;margin-left:12px}}
