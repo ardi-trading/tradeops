@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeOps Resilience Lab · Order lifecycle & recovery</title><link rel="stylesheet" href="style.css"></head>
+<body><main><nav><a href="https://ardi-trading.github.io/quant-portfolio/">ARDI / QUANT</a><a href="https://github.com/ardi-trading/tradeops">GitHub ↗</a></nav>
+<header class=""><div><span class="tag">Order lifecycle & recovery</span><h1>TradeOps Resilience Lab</h1>
+<p>Trace a paper order through venue outages, duplicate fills and restart recovery.</p><span class="tag">Synthetic data · Hypothetical results</span></div></header>
+
+<div id="controls"></div><div id="error" role="alert"></div>
+<div id="view"></div><section><h2>Run the experiment</h2><p>Inject a disconnect, retry, fill partially and reconcile after restart. Repeat a venue event to check idempotence.</p><h2>Model assumptions</h2><p>A single order uses cumulative venue quantities with event IDs and a monotonic high-water mark. Faults suspend routing until retry. Local storage models durable checkpoints in one tab. Reconciliation assumes an authoritative venue snapshot. No distributed guarantees.</p></section>
+<script src="sample.js"></script><script src="ui.js"></script><script src="app.js"></script><footer>Educational simulations only · No live orders or investment advice</footer></main></body></html>

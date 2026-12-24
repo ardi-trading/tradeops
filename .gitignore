@@ -1,0 +1,8 @@
+PORTFOLIO_BRIEF.md
+AGENTS.md
+.env*
+*.log
+*.pem
+__pycache__/
+.venv/
+node_modules/
