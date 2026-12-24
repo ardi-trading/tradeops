@@ -12,7 +12,11 @@ Trace a paper order through venue outages, duplicate fills and restart recovery.
 
 Inject a disconnect, retry, fill partially and reconcile after restart. Repeat a venue event to check idempotence.
 
-A single order uses cumulative venue quantities with event IDs and a monotonic high-water mark. Faults suspend routing until retry. Local storage models durable checkpoints in one tab. Reconciliation assumes an authoritative venue snapshot. No distributed guarantees.
+A single order uses cumulative venue quantities with event IDs and a monotonic high-water mark. Faults suspend routing until recovery. Local storage models durable checkpoints in one tab. Reconciliation assumes an authoritative venue snapshot. No distributed guarantees.
+
+## What to look for
+
+The local and venue counters can diverge during a disconnect or feed delay. Try Venue only while halted. Retry reconnects without resubmitting. A venue failure takes two attempts. Downtime requires manual restoration. Reconcile after restoring. The browser uses a new checkpoint namespace for these fault fields. Earlier demonstration sessions remain separate.
 
 ## Architecture and verification
 
@@ -26,7 +30,7 @@ python -m unittest -v
 The reference engine uses the standard library. The browser implements an independent single-order model with persistent checkpoints.
 The browser controller in docs/app.js handles the experiment and docs/ui.js supplies the controls. Open docs/index.html or serve docs with python -m http.server 8000 -d docs.
 
-Two Python tests passed locally. The regression checks cover checkpoint recovery, duplicate reports, terminal states and size bounds. These checks cover defined scenarios only.
+4 Python tests passed locally. The regression checks cover checkpoint recovery, duplicate reports, terminal states and size bounds. These checks cover defined scenarios only.
 
 
 ## Provenance

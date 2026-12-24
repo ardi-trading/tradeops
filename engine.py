@@ -8,6 +8,8 @@ class Order:
     size: int
     filled: int = 0
     state: str = "OPEN"
+    fault: str = ""
+    retries: int = 0
     seen: list[str] = field(default_factory=list)
 
     def __post_init__(self):
@@ -17,6 +19,8 @@ class Order:
     def event(self, key: str, kind: str, cumulative: int = 0) -> None:
         if key in self.seen or self.state in ("DONE", "REJECTED", "CANCELLED"):
             return
+        if self.state == "HALTED" and kind not in ("retry", "restore"):
+            raise ValueError("restore connectivity first")
         if kind in ("fill", "sync"):
             if not self.filled <= cumulative <= self.size:
                 raise ValueError("invalid cumulative quantity")
@@ -26,11 +30,29 @@ class Order:
                 if cumulative == self.size
                 else "PARTIAL" if cumulative else "OPEN"
             )
-        elif kind == "retry":
+        elif kind in ("retry", "restore"):
+            if self.state != "HALTED":
+                raise ValueError("not halted")
+            if kind == "retry":
+                if self.retries >= 3:
+                    raise ValueError("retry limit")
+                self.retries += 1
+                if self.fault == "downtime" or (
+                    self.fault == "failure" and self.retries < 2
+                ):
+                    self.seen.append(key)
+                    return
+            else:
+                self.retries = 0
+            self.fault = ""
             self.state = "PARTIAL" if self.filled else "OPEN"
         elif kind in ("disconnect", "delay", "downtime", "failure"):
+            self.fault = kind
+            self.retries = 0
             self.state = "HALTED"
         elif kind in ("reject", "cancel"):
+            if kind == "reject" and self.filled:
+                raise ValueError("already accepted")
             self.state = "REJECTED" if kind == "reject" else "CANCELLED"
         else:
             raise ValueError(kind)
@@ -48,6 +70,6 @@ class Order:
 
 if __name__ == "__main__":
     order = Order(30)
-    for i, name in enumerate(["failure", "retry", "fill", "sync"]):
+    for i, name in enumerate(["disconnect", "retry", "fill", "sync"]):
         order.event(str(i), name, i * 10)
         print(order)

@@ -25,3 +25,24 @@ class Validation(unittest.TestCase):
             e.Order(101)
         with self.assertRaises(ValueError):
             e.Order(2).event("x", "fill", 3)
+
+    def test_manual_recovery(self):
+        x = e.Order(60)
+        x.event("d", "downtime")
+        for i in range(3):
+            x.event(str(i), "retry")
+            self.assertEqual(x.state, "HALTED")
+        with self.assertRaises(ValueError):
+            x.event("4", "retry")
+        x.event("5", "restore")
+        x.event("6", "sync", 40)
+        self.assertEqual(x.filled, 40)
+
+    def test_retry_duplicates(self):
+        x = e.Order(50)
+        x.event("a", "failure")
+        x.event("b", "retry")
+        x.event("b", "retry")
+        self.assertEqual(x.state, "HALTED")
+        x.event("c", "retry")
+        self.assertEqual(x.state, "OPEN")
